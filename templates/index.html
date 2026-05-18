@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FitCoach AI</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 40px auto; padding: 20px; }
+        #chat { height: 500px; overflow-y: scroll; border: 1px solid #ddd; padding: 20px; border-radius: 10px; }
+        .user { text-align: right; margin: 10px 0; }
+        .coach { text-align: left; margin: 10px 0; color: #2c7a4b; }
+        input { width: 80%; padding: 10px; }
+        button { padding: 10px 20px; background: #2c7a4b; color: white; border: none; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>💪 FitCoach AI</h1>
+    <div id="chat"></div>
+    <br>
+    <input type="text" id="input" placeholder="Écris ton message..." />
+    <button onclick="envoyer()">Envoyer</button>
+
+    <script>
+        async function envoyer() {
+            const input = document.getElementById("input");
+            const chat = document.getElementById("chat");
+            const message = input.value;
+            if (!message) return;
+
+            chat.innerHTML += `<div class="user"><b>Toi :</b> ${message}</div>`;
+            input.value = "";
+
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message: message})
+            });
+
+            const data = await response.json();
+            const formatte = data.response
+            .replace(/### (.*?)(\n|$)/g, '<h3>$1</h3>')
+            .replace(/## (.*?)(\n|$)/g, '<h2>$1</h2>')
+            .replace(/# (.*?)(\n|$)/g, '<h3>$1</h3>')
+            .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+            .replace(/\*(.*?)\*/g, '<i>$1</i>')
+            .replace(/\n/g, '<br>');
+chat.innerHTML += `<div class="coach"><b>FitCoach :</b> ${formatte}</div>`;;
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        document.getElementById("input").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") envoyer();
+        });
+    </script>
+</body>
+</html>
